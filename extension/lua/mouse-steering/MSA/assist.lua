@@ -5,6 +5,7 @@ local cfg = ac.INIConfig.scriptSettings():mapSection('SETTINGS', {
     SCROLL = 0.1,
     THROTTLE = 'W',
     BRAKE = 'S',
+    FORCED = 'SHIFT',
     ALTTHROTTLE = '',
     ALTBRAKE = '',
     FORCEDAMOUNT = 1,
@@ -33,14 +34,14 @@ function script.update(dt, deltaX)
     --Throttle Part--
     if ac.isControllerGasPressed() or ac.isKeyDown(ac.KeyIndex[cfg.THROTTLE]) or ac.isKeyDown(ac.KeyIndex[cfg.ALTTHROTTLE]) then
         if isFirstGas then gasFinal, isFirstGas = cfg.ONPRESS, false end
-        if ac.isKeyDown(ac.KeyIndex.Shift) and cfg.FORCEDAMOUNT ~= 0 then gasFinal = cfg.FORCEDAMOUNT end
+        if ac.isKeyDown(ac.KeyIndex[cfg.FORCED]) and cfg.FORCEDAMOUNT ~= 0 then gasFinal = cfg.FORCEDAMOUNT end
         gasFinal = math.clamp(gasFinal + wheel * cfg.SCROLL, 0, 1)
     else gasFinal, isFirstGas = 0, true end
 
     --Brake Part--
     if ac.isControllerBrakePressed() or ac.isKeyDown(ac.KeyIndex[cfg.BRAKE]) or ac.isKeyDown(ac.KeyIndex[cfg.ALTBRAKE]) then
         if isFirstBrake then brakeFinal, isFirstBrake = cfg.ONPRESS, false end
-        if ac.isKeyDown(ac.KeyIndex.Shift) and cfg.FORCEDAMOUNT ~= 0 then brakeFinal = cfg.FORCEDAMOUNT end
+        if ac.isKeyDown(ac.KeyIndex[cfg.FORCED]) and cfg.FORCEDAMOUNT ~= 0 then brakeFinal = cfg.FORCEDAMOUNT end
         brakeFinal = math.clamp(brakeFinal + wheel * cfg.SCROLL, 0, 1)
     else brakeFinal, isFirstBrake = 0, true end
 
