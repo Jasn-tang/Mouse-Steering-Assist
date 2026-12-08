@@ -14,17 +14,21 @@ local cfg = ac.INIConfig.scriptSettings():mapSection('SETTINGS', {
 if ac.getPatchVersionCode() <= 3467 then function ac.isControllerBrakePressed() end end --To tell AC shut up bc this function doesn't exist in CSP 0.2.11 or below version.
 
 local isFirstGas, isFirstBrake = true, true
-local gasFinal, brakeFinal = 0, 0
-local steerFinal = 0
+local gasFinal, brakeFinal, steerFinal = 0, 0, 0
 local wheel, lastFrameScrolled = 0, 0
+local fNet = 0
 
 function script.update(dt, deltaX)
-    wheel = 0
-    if ac.getUI().mouseWheel ~= 0 and lastFrameScrolled + 1 < ac.getSim().frame then lastFrameScrolled, wheel = ac.getSim().frame, ac.getUI().mouseWheel end
+    if ac.getUI().mouseWheel ~= 0 and lastFrameScrolled + 1 < ac.getSim().frame then lastFrameScrolled, wheel = ac.getSim().frame, ac.getUI().mouseWheel
+    else wheel = 0 end
 
     --Mouse Steering--
     steerFinal = math.clamp(steerFinal + deltaX, -1, 1)
-    if cfg.DOFFB then steerFinal = math.clamp(steerFinal - ac.getJoypadState().ffb * cfg.FFBSENS / 100, -1, 1) end
+    if cfg.DOFFB then
+        fNet = fNet + ac.getJoypadState().ffb * cfg.FFBSENS / 100
+        fNet = fNet - fNet * .5
+        steerFinal = math.clamp(steerFinal - fNet, -1, 1)
+    end
 
     --Throttle Part--
     if ac.isControllerGasPressed() or ac.isKeyDown(ac.KeyIndex[cfg.THROTTLE]) or ac.isKeyDown(ac.KeyIndex[cfg.ALTTHROTTLE]) then
