@@ -40,32 +40,5 @@ function script.update(dt, deltaX)
             table.remove(frame[1], 1)
         end
     else wheel = 0 end
-
-    --Mouse Steering--
-    steerFinal = math.clamp(steerFinal + deltaX, -1, 1)
-    if cfg.DOFFB then
-        fNet = fNet + ac.getJoypadState().ffb * cfg.FFBSENS / 100
-        fNet = fNet - fNet * .5
-        steerFinal = math.clamp(steerFinal - fNet, -1, 1)
-    end
-
-    --Throttle Part--
-    if ac.isControllerGasPressed() or ac.isKeyDown(ac.KeyIndex[cfg.THROTTLE]) or ac.isKeyDown(ac.KeyIndex[cfg.ALTTHROTTLE]) then
-        if isFirstGas then gasFinal, isFirstGas = cfg.ONPRESS, false end
-        if ac.isKeyDown(ac.KeyIndex[cfg.FORCED]) and cfg.FORCEDAMOUNT ~= 0 then gasFinal = cfg.FORCEDAMOUNT end
-        gasFinal = math.clamp(gasFinal + wheel * cfg.SCROLL, 0, 1)
-    else gasFinal, isFirstGas = 0, true end
-
-    --Brake Part--
-    if ac.isControllerBrakePressed() or ac.isKeyDown(ac.KeyIndex[cfg.BRAKE]) or ac.isKeyDown(ac.KeyIndex[cfg.ALTBRAKE]) then
-        if isFirstBrake then brakeFinal, isFirstBrake = cfg.ONPRESS, false end
-        if ac.isKeyDown(ac.KeyIndex[cfg.FORCED]) and cfg.FORCEDAMOUNT ~= 0 then brakeFinal = cfg.FORCEDAMOUNT end
-        brakeFinal = math.clamp(brakeFinal + wheel * cfg.SCROLL, 0, 1)
-    else brakeFinal, isFirstBrake = 0, true end
-
-    --Output Part-
-    ac.getJoypadState().steer = steerFinal
-    ac.getJoypadState().gas = math.lerp(ac.getCar(0).gas, gasFinal, cfg.SMOOTHNESS)
-    ac.getJoypadState().brake = math.lerp(ac.getCar(0).brake, brakeFinal, cfg.SMOOTHNESS)
-end
+--the rest is the same as v1.0.5
 '''
