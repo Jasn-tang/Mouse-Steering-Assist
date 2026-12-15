@@ -1,0 +1,71 @@
+frustration & horseshit log
+
+Made this mess that doesn't even work because I assume table.remove doesn't close the gap of removed table content.
+'''
+local cfg = ac.INIConfig.scriptSettings():mapSection('SETTINGS', {
+    SMOOTHNESS = 0.25,
+    DOFFB = false,
+    FFBSENS = 0.25,
+    SCROLL = 0.1,
+    THROTTLE = 'W',
+    BRAKE = 'S',
+    FORCED = 'Shift',
+    ALTTHROTTLE = '',
+    ALTBRAKE = '',
+    FORCEDAMOUNT = 1,
+    ONPRESS = 0.33
+})
+
+if ac.getPatchVersionCode() <= 3467 then function ac.isControllerBrakePressed() end end --To tell AC shut up bc this function doesn't exist in CSP 0.2.11 or below version.
+
+local isFirstGas, isFirstBrake = true, true
+local gasFinal, brakeFinal, steerFinal = 0, 0, 0
+local wheel, lastFrameScrolled = 0, 0
+local fNet, frame = 0, {{}, {}, 1, 1} --1st row is wheel value, 2nd is frametime, 3rd is start, 4th is end
+local ft, time = 0, 0
+
+function script.update(dt, deltaX)
+    if ac.getUI().mouseWheel ~= 0 and lastFrameScrolled + 1 < ac.getSim().frame then
+        lastFrameScrolled, wheel = ac.getSim().frame, ac.getUI().mouseWheel
+        if frame[3] - 1 < 1 then frame[4] = #frame --update the end index of the array
+        else frame[4] = frame[3] - 1 end
+        table.insert(frame[1], frame[3], wheel) --why does it start with 1 :skull:
+        table.insert(frame[2], frame[3], ac.getSim().dt)
+        if frame[3] + 1 > #frame then frame[3] = 1 --update the start index of the array
+        else frame[3] = frame[3] + 1 end
+        time = time + ac.getSim().dt
+
+        while time >= 1 and #frame[1] > 0 do
+            time = time - table.remove(frame[2], 1)
+            table.remove(frame[1], 1)
+        end
+    else wheel = 0 end
+
+    --Mouse Steering--
+    steerFinal = math.clamp(steerFinal + deltaX, -1, 1)
+    if cfg.DOFFB then
+        fNet = fNet + ac.getJoypadState().ffb * cfg.FFBSENS / 100
+        fNet = fNet - fNet * .5
+        steerFinal = math.clamp(steerFinal - fNet, -1, 1)
+    end
+
+    --Throttle Part--
+    if ac.isControllerGasPressed() or ac.isKeyDown(ac.KeyIndex[cfg.THROTTLE]) or ac.isKeyDown(ac.KeyIndex[cfg.ALTTHROTTLE]) then
+        if isFirstGas then gasFinal, isFirstGas = cfg.ONPRESS, false end
+        if ac.isKeyDown(ac.KeyIndex[cfg.FORCED]) and cfg.FORCEDAMOUNT ~= 0 then gasFinal = cfg.FORCEDAMOUNT end
+        gasFinal = math.clamp(gasFinal + wheel * cfg.SCROLL, 0, 1)
+    else gasFinal, isFirstGas = 0, true end
+
+    --Brake Part--
+    if ac.isControllerBrakePressed() or ac.isKeyDown(ac.KeyIndex[cfg.BRAKE]) or ac.isKeyDown(ac.KeyIndex[cfg.ALTBRAKE]) then
+        if isFirstBrake then brakeFinal, isFirstBrake = cfg.ONPRESS, false end
+        if ac.isKeyDown(ac.KeyIndex[cfg.FORCED]) and cfg.FORCEDAMOUNT ~= 0 then brakeFinal = cfg.FORCEDAMOUNT end
+        brakeFinal = math.clamp(brakeFinal + wheel * cfg.SCROLL, 0, 1)
+    else brakeFinal, isFirstBrake = 0, true end
+
+    --Output Part-
+    ac.getJoypadState().steer = steerFinal
+    ac.getJoypadState().gas = math.lerp(ac.getCar(0).gas, gasFinal, cfg.SMOOTHNESS)
+    ac.getJoypadState().brake = math.lerp(ac.getCar(0).brake, brakeFinal, cfg.SMOOTHNESS)
+end
+'''
