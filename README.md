@@ -26,3 +26,5 @@ A simple showcase video and installation tutorial:
 https://www.youtube.com/watch?v=WMi8wZirstY
 
 Btw, you can fork however you can. Just please quote this repo and don't profit from it.
+
+This is the community version of the script. Any pull request that improves the script is welcome.
