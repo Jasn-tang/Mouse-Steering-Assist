@@ -3,6 +3,7 @@ local cfg = ac.INIConfig.scriptSettings():mapSection('SETTINGS', {
     DOFFB = false,
     FFBSENS = 0.25,
     SCROLL = 0.1,
+    DYNAMICSCROLLING = false,
     THROTTLE = 'W',
     BRAKE = 'S',
     FORCED = 'Shift',
@@ -18,10 +19,29 @@ local isFirstGas, isFirstBrake = true, true
 local gasFinal, brakeFinal, steerFinal = 0, 0, 0
 local wheel, lastFrameScrolled = 0, 0
 local fNet = 0
+local lastFrameIndex = 0
+local frame = {{}, {}}
+local time = 0
+local wps = 0
 
 function script.update(dt, deltaX)
     if ac.getUI().mouseWheel ~= 0 and lastFrameScrolled + 1 < ac.getSim().frame then lastFrameScrolled, wheel = ac.getSim().frame, ac.getUI().mouseWheel
     else wheel = 0 end
+    if cfg.DYNAMICSCROLLING then
+        if lastFrameIndex - 1 < ac.getSim().frame then --running in frame rate
+            lastFrameIndex = ac.getSim().frame
+            wps = 0
+            table.insert(frame[1], wheel)
+            table.insert(frame[2], ac.getSim().dt)
+            time = time + ac.getSim().dt
+            while time >= .5 do
+                time = time - table.remove(frame[2], 1)
+                table.remove(frame[1], 1)
+            end
+            for i = 1, #frame[1] do wps = wps + math.abs(frame[1][i]) end
+        end
+        wheel = math.sign(wheel) * (math.exp(wps / 10) - 1) --uses e cuz why not? :D
+    end
 
     --Mouse Steering--
     steerFinal = math.clamp(steerFinal + deltaX, -1, 1)
