@@ -16,8 +16,6 @@ In game, turn your mouse horizontally to rotate the steering wheel. Press the ke
 
 Known issues/bugs & possible future update:
 - The script doesn't work as intended with some RSS cars. (Need help.)
-- compatibility issue with CSP v0.2.12 or below version.
-- Smoothness can't be 0%
 - All mouse steering script is bugged in CSP v0.3.0-preview361. (It is a bug of CSP, not my script. As default mouse steering scripts have the same issue.)
 Force feedback is turned off by default.
 
